@@ -1,47 +1,129 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="CafeteriaAppMaui.MainPage"
-             xmlns:vm="clr-namespace:CafeteriaAppMaui.ViewModels" >
+<ContentPage
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:CafeteriaAppMaui.ViewModels"
+    x:Class="CafeteriaAppMaui.MainPage"
+    Title="Cafetería"
+    BackgroundColor="#ECF0F1">
 
+    <!-- Recursos: colores y estilos -->
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- Paleta -->
+            <Color x:Key="PrimaryColor">#2C3E50</Color>
+            <Color x:Key="SecondaryColor">#34495E</Color>
+            <Color x:Key="AccentColor">#1ABC9C</Color>
+            <Color x:Key="CardBackground">#FFFFFF</Color>
+
+            <!-- Frame/Tarjeta -->
+            <Style x:Key="CardFrameStyle" TargetType="Frame">
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="HasShadow" Value="True" />
+                <Setter Property="Shadow">
+                    <Shadow Brush="#33000000" Offset="3,3" Radius="8" />
+                </Setter>
+                <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+                <Setter Property="Margin" Value="8" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- Estilos de texto -->
+            <Style x:Key="ProductNameStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource SecondaryColor}" />
+            </Style>
+            <Style x:Key="ProductDetailStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="{StaticResource PrimaryColor}" />
+            </Style>
+
+            <!-- Botones imagen -->
+            <Style x:Key="DeleteButtonStyle" TargetType="ImageButton">
+                <Setter Property="WidthRequest" Value="28" />
+                <Setter Property="HeightRequest" Value="28" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <!-- Toolbar con “+” para agregar -->
+    <ContentPage.ToolbarItems>
+        <ToolbarItem
+      IconImageSource="add_icon.png"
+      Command="{Binding AddCommand}"
+      Order="Primary"
+      Priority="0" />
+    </ContentPage.ToolbarItems>
+
+    <!-- Contexto MVVM -->
     <ContentPage.BindingContext>
-        <vm:MainViewModel/>
+        <vm:MainViewModel />
     </ContentPage.BindingContext>
 
-    <VerticalStackLayout Padding="20" Spacing="10" >
+    <!-- Layout principal -->
+    <Grid RowDefinitions="Auto, *">
+        <!-- SearchBar -->
+        <SearchBar
+      Grid.Row="0"
+      Placeholder="🔍 Buscar producto..."
+      Text="{Binding SearchQuery}"
+      SearchCommand="{Binding SearchCommand}"
+      Margin="16,12"
+      HeightRequest="44" />
 
+        <!-- CollectionView de productos -->
+        <CollectionView
+      Grid.Row="1"
+      ItemsSource="{Binding Products}"
+      Margin="16,0"
+      SelectionMode="None"
+      ItemsLayout="VerticalList">
 
-        <Entry Placeholder="Buscar Producto... "
-              Text="{Binding SearchText}"/>
-
-        <CollectionView ItemsSource="{Binding FilteredProducts}"
-                        ItemsLayout="VerticalGrid, 3"
-                        Margin="0,10">
-
-            <CollectionView.ItemTemplate >
+            <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame BorderColor="Gray"
-                           Padding="10"
-                           CornerRadius="8">
+                    <Frame Style="{StaticResource CardFrameStyle}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
 
-                        <VerticalStackLayout>
-                            <Label Text="Empty"/>
-                            <Label Text="Empty"/>
-                            <Label Text="Empty"/>
-                        </VerticalStackLayout>
+                            <!-- Nombre del producto -->
+                            <Label
+                Text="{Binding Nombre}"
+                Style="{StaticResource ProductNameStyle}"
+                Grid.Row="0"
+                Grid.Column="0" />
 
+                            <!-- Botón eliminar -->
+                            <ImageButton
+                Source="delete_icon.png"
+                Style="{StaticResource DeleteButtonStyle}"
+                Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.DeleteCommand}"
+                CommandParameter="{Binding .}"
+                Grid.Row="0"
+                Grid.Column="1" />
+
+                            <!-- Precio -->
+                            <Label
+                Text="{Binding Precio, StringFormat='Precio: {0:C}'}"
+                Style="{StaticResource ProductDetailStyle}"
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,4,0,0" />
+
+                            <!-- Cantidad -->
+                            <Label
+                Text="{Binding cantidad, StringFormat='Cantidad: {0}'}"
+                Style="{StaticResource ProductDetailStyle}"
+                Grid.Row="1"
+                Grid.Column="1"
+                Margin="8,4,0,0" />
+
+                        </Grid>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
         </CollectionView>
-
-        <Button Text="Comuniquese con Steven"
-                Background="Green"
-                TextColor="White"
-                CornerRadius="8"
-                />
-
-    </VerticalStackLayout>
-
+    </Grid>
 </ContentPage>
